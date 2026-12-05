@@ -1,0 +1,33 @@
+table track_genres
+	lineageTag: e54d2539-38f4-5718-9784-e393a89184df
+
+	column track_id
+		dataType: string
+		isHidden
+		lineageTag: f2470ba6-0e84-53e5-bbc0-92ca76e13869
+		summarizeBy: none
+		sourceColumn: track_id
+
+	column genre
+		dataType: string
+		lineageTag: 17c42c7b-887a-5a10-a4d3-1c9c461140b5
+		summarizeBy: none
+		sourceColumn: genre
+
+	column subgenre
+		dataType: string
+		lineageTag: 5f221fae-3848-5f53-a0ae-19ab4262743d
+		summarizeBy: none
+		sourceColumn: subgenre
+
+	partition track_genres = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "track_genres.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"track_id", type text}, {"genre", type text}, {"subgenre", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,338 @@
+table fact_tracks
+	lineageTag: 31e0778e-423d-52c8-85a2-b1d1aa8a7c87
+
+
+	/// Number of unique tracks
+	measure 'Total Tracks' = COUNTROWS ( fact_tracks )
+		lineageTag: 31360b97-12a2-53dd-8695-fb9732480d80
+		formatString: #,0
+		displayFolder: 1. Catalog
+
+	measure Artists = DISTINCTCOUNT ( fact_tracks[track_artist] )
+		lineageTag: f06430cf-f292-5e9d-b738-9d12f9c6e092
+		formatString: #,0
+		displayFolder: 1. Catalog
+
+	measure Albums = DISTINCTCOUNT ( fact_tracks[track_album_id] )
+		lineageTag: 69e65ddf-3adb-55dd-a584-eec8e703004c
+		formatString: #,0
+		displayFolder: 1. Catalog
+
+	measure Genres = DISTINCTCOUNT ( track_genres[genre] )
+		lineageTag: 24474f81-c3d5-5a7f-adb4-6e14b0a3f0b7
+		formatString: #,0
+		displayFolder: 1. Catalog
+
+	measure 'Avg Duration' = AVERAGE ( fact_tracks[duration_min] )
+		lineageTag: 86e2299b-95d5-533c-83d7-3a10fb985e85
+		formatString: 0.00
+		displayFolder: 1. Catalog
+
+	/// Spotify popularity score, 0-100
+	measure 'Avg Popularity' = AVERAGE ( fact_tracks[track_popularity] )
+		lineageTag: 7c2683a6-cc33-5698-8ddf-6b080c688de3
+		formatString: 0.0
+		displayFolder: 2. Popularity
+
+	/// Highest popularity in the current selection (used for the Top 10 tracks table)
+	measure 'Max Popularity' = MAX ( fact_tracks[track_popularity] )
+		lineageTag: d23f3f8b-a083-58c3-be04-ab089c9e56ce
+		formatString: 0
+		displayFolder: 2. Popularity
+
+	/// Share of tracks with popularity 70 or more
+	measure 'Hit Rate %' = DIVIDE ( CALCULATE ( [Total Tracks], fact_tracks[track_popularity] >= 70 ), [Total Tracks] )
+		lineageTag: 70020f62-66b9-556d-a38d-45d9202707b2
+		formatString: 0.0%
+		displayFolder: 2. Popularity
+
+	measure 'Major Key %' = DIVIDE ( CALCULATE ( [Total Tracks], fact_tracks[mode_name] = "Major" ), [Total Tracks] )
+		lineageTag: 2e5de39b-5f16-5170-b36e-67208364ece3
+		formatString: 0.0%
+		displayFolder: 2. Popularity
+
+	measure 'Avg Danceability' = AVERAGE ( fact_tracks[danceability] )
+		lineageTag: 506e43e3-a4e7-5827-85c1-0aa1632721d2
+		formatString: 0.00
+		displayFolder: 3. Audio features
+
+	measure 'Avg Energy' = AVERAGE ( fact_tracks[energy] )
+		lineageTag: f2781bfe-ef3c-5118-986c-bb267eb83cc1
+		formatString: 0.00
+		displayFolder: 3. Audio features
+
+	/// Musical positiveness, 0 (sad) to 1 (happy)
+	measure 'Avg Valence' = AVERAGE ( fact_tracks[valence] )
+		lineageTag: 699dd067-b36e-5047-84b5-5583056117c1
+		formatString: 0.00
+		displayFolder: 3. Audio features
+
+	measure 'Avg Acousticness' = AVERAGE ( fact_tracks[acousticness] )
+		lineageTag: 37dcc5c9-942e-52d0-a7e1-240f5cc7ff4e
+		formatString: 0.00
+		displayFolder: 3. Audio features
+
+	measure 'Avg Speechiness' = AVERAGE ( fact_tracks[speechiness] )
+		lineageTag: 2b90c63c-e850-56dd-88bd-186f95b613f0
+		formatString: 0.00
+		displayFolder: 3. Audio features
+
+	measure 'Avg Tempo' = AVERAGE ( fact_tracks[tempo] )
+		lineageTag: 5732539c-7fe3-5133-885a-3f28908a705a
+		formatString: 0
+		displayFolder: 3. Audio features
+
+	measure 'Selected Genre' = SELECTEDVALUE ( track_genres[genre], "All genres" )
+		lineageTag: 681dbc74-3ae6-5b7e-8cec-e2c69a5a788f
+		displayFolder: 4. Labels
+
+	/// Dynamic subtitle for the report header
+	measure 'Report Subtitle' = [Selected Genre] & "  |  Released " & MIN ( fact_tracks[release_year] ) & " - " & MAX ( fact_tracks[release_year] ) & "  |  " & FORMAT ( [Total Tracks], "#,0" ) & " tracks"
+		lineageTag: bbb8bac3-b1cc-59de-aa37-dae120f84efb
+		displayFolder: 4. Labels
+
+	column track_id
+		dataType: string
+		lineageTag: e609f402-ab6b-56e6-80f2-fefb46534724
+		summarizeBy: none
+		sourceColumn: track_id
+
+	column track_name
+		dataType: string
+		lineageTag: ba32e513-03e7-5e2b-a334-be20e07b44e0
+		summarizeBy: none
+		sourceColumn: track_name
+
+	column track_artist
+		dataType: string
+		lineageTag: 49264214-f6c3-5ac6-af00-99b3bed444e4
+		summarizeBy: none
+		sourceColumn: track_artist
+
+	column track_popularity
+		dataType: int64
+		formatString: 0
+		lineageTag: 46fa897c-9be7-5be7-8491-45237d7531f5
+		summarizeBy: none
+		sourceColumn: track_popularity
+
+		annotation SummarizationSetBy = User
+
+	column popularity_tier
+		dataType: string
+		lineageTag: 733b91e9-59b3-5169-b872-0114bd13290b
+		summarizeBy: none
+		sourceColumn: popularity_tier
+		sortByColumn: popularity_tier_order
+
+	column popularity_tier_order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 1d607ed9-d105-5e12-abab-d2445f91ab69
+		summarizeBy: none
+		sourceColumn: popularity_tier_order
+
+		annotation SummarizationSetBy = User
+
+	column track_album_id
+		dataType: string
+		isHidden
+		lineageTag: 7ecb06c8-72c9-5ccd-88ff-5a3ba9e38afe
+		summarizeBy: none
+		sourceColumn: track_album_id
+
+	column track_album_name
+		dataType: string
+		lineageTag: 470d98fd-8cf3-5d23-a9b8-c598b425fcb6
+		summarizeBy: none
+		sourceColumn: track_album_name
+
+	column release_year
+		dataType: int64
+		formatString: 0
+		lineageTag: fe9e00c4-0990-5361-a572-026a053955b7
+		summarizeBy: none
+		sourceColumn: release_year
+
+		annotation SummarizationSetBy = User
+
+	column release_decade
+		dataType: string
+		lineageTag: 9b2c39eb-28b1-596c-ab8b-25b6242105cb
+		summarizeBy: none
+		sourceColumn: release_decade
+
+	column duration_min
+		dataType: double
+		formatString: 0.00
+		lineageTag: d2f784c7-e65e-535a-b7dd-e61adf489aba
+		summarizeBy: none
+		sourceColumn: duration_min
+
+		annotation SummarizationSetBy = User
+
+	column length_group
+		dataType: string
+		lineageTag: 120252fe-1c90-5c0d-8037-be7a701df69e
+		summarizeBy: none
+		sourceColumn: length_group
+		sortByColumn: length_group_order
+
+	column length_group_order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 67e96c91-8357-519b-9290-923b9c206334
+		summarizeBy: none
+		sourceColumn: length_group_order
+
+		annotation SummarizationSetBy = User
+
+	column danceability
+		dataType: double
+		formatString: 0.000
+		lineageTag: 21e29458-896f-596a-8504-8916390303ca
+		summarizeBy: none
+		sourceColumn: danceability
+
+		annotation SummarizationSetBy = User
+
+	column energy
+		dataType: double
+		formatString: 0.000
+		lineageTag: df7fc3d9-b860-5b5d-9c22-7077b790c6e6
+		summarizeBy: none
+		sourceColumn: energy
+
+		annotation SummarizationSetBy = User
+
+	column loudness
+		dataType: double
+		formatString: 0.000
+		lineageTag: e1a0b267-edd0-5c66-8536-74a35a1d0015
+		summarizeBy: none
+		sourceColumn: loudness
+
+		annotation SummarizationSetBy = User
+
+	column speechiness
+		dataType: double
+		formatString: 0.000
+		lineageTag: cad95793-3422-5017-a1b3-77b560b4ec27
+		summarizeBy: none
+		sourceColumn: speechiness
+
+		annotation SummarizationSetBy = User
+
+	column acousticness
+		dataType: double
+		formatString: 0.000
+		lineageTag: 6d58de73-1a19-575b-9ca7-78cd6d6d48f1
+		summarizeBy: none
+		sourceColumn: acousticness
+
+		annotation SummarizationSetBy = User
+
+	column instrumentalness
+		dataType: double
+		formatString: 0.000
+		lineageTag: 40c83693-20be-51ed-bea8-1d0e86514ab3
+		summarizeBy: none
+		sourceColumn: instrumentalness
+
+		annotation SummarizationSetBy = User
+
+	column liveness
+		dataType: double
+		formatString: 0.000
+		lineageTag: 327c0f2b-c11a-5df4-89a1-bf254b259491
+		summarizeBy: none
+		sourceColumn: liveness
+
+		annotation SummarizationSetBy = User
+
+	column valence
+		dataType: double
+		formatString: 0.000
+		lineageTag: ce84fe59-448d-5f6d-b947-b9e2f4ff9651
+		summarizeBy: none
+		sourceColumn: valence
+
+		annotation SummarizationSetBy = User
+
+	column tempo
+		dataType: double
+		formatString: 0.000
+		lineageTag: ab355dd8-ac93-5618-a98f-9bee38ed3662
+		summarizeBy: none
+		sourceColumn: tempo
+
+		annotation SummarizationSetBy = User
+
+	column tempo_group
+		dataType: string
+		lineageTag: d62498f7-df4b-5159-9a8e-4dd0142ad1c5
+		summarizeBy: none
+		sourceColumn: tempo_group
+		sortByColumn: tempo_group_order
+
+	column tempo_group_order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d187f458-9d60-5120-8266-871109a10624
+		summarizeBy: none
+		sourceColumn: tempo_group_order
+
+		annotation SummarizationSetBy = User
+
+	column key_name
+		dataType: string
+		lineageTag: 64524838-44a7-5291-980c-3db21eec6c94
+		summarizeBy: none
+		sourceColumn: key_name
+
+	column mode_name
+		dataType: string
+		lineageTag: 9f2da6dc-4692-5729-b83f-beeda305cf96
+		summarizeBy: none
+		sourceColumn: mode_name
+
+	column mood
+		dataType: string
+		lineageTag: ed3f23b4-04b6-540c-9846-cad6783468f3
+		summarizeBy: none
+		sourceColumn: mood
+		sortByColumn: mood_order
+
+	column mood_order
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: e64dbd72-abe0-57a1-9433-7e92bf74375b
+		summarizeBy: none
+		sourceColumn: mood_order
+
+		annotation SummarizationSetBy = User
+
+	column genre_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 9cb5219c-ffe5-5e77-8ce0-b1f643cdbdd2
+		summarizeBy: none
+		sourceColumn: genre_count
+
+		annotation SummarizationSetBy = User
+
+	partition fact_tracks = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_tracks.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"track_id", type text}, {"track_name", type text}, {"track_artist", type text}, {"track_popularity", Int64.Type}, {"popularity_tier", type text}, {"popularity_tier_order", Int64.Type}, {"track_album_id", type text}, {"track_album_name", type text}, {"release_year", Int64.Type}, {"release_decade", type text}, {"duration_min", type number}, {"length_group", type text}, {"length_group_order", Int64.Type}, {"danceability", type number}, {"energy", type number}, {"loudness", type number}, {"speechiness", type number}, {"acousticness", type number}, {"instrumentalness", type number}, {"liveness", type number}, {"valence", type number}, {"tempo", type number}, {"tempo_group", type text}, {"tempo_group_order", Int64.Type}, {"key_name", type text}, {"mode_name", type text}, {"mood", type text}, {"mood_order", Int64.Type}, {"genre_count", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,5 @@
+relationship 5b8865b8-2e21-5fb0-88ba-dc016acee4b5
+	crossFilteringBehavior: bothDirections
+	fromColumn: track_genres.track_id
+	toColumn: fact_tracks.track_id
+

@@ -1,0 +1,26 @@
+# Raw data is downloaded from Kaggle (python src/download_data.py)
+data/raw/*
+!data/raw/.gitkeep
+
+# Secrets
+kaggle.json
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Power BI project (.pbip) local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

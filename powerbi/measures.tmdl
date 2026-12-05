@@ -1,0 +1,76 @@
+createOrReplace
+
+	ref table fact_tracks
+
+		/// Number of unique tracks
+		measure 'Total Tracks' = COUNTROWS ( fact_tracks )
+			formatString: #,0
+			displayFolder: 1. Catalog
+
+		measure Artists = DISTINCTCOUNT ( fact_tracks[track_artist] )
+			formatString: #,0
+			displayFolder: 1. Catalog
+
+		measure Albums = DISTINCTCOUNT ( fact_tracks[track_album_id] )
+			formatString: #,0
+			displayFolder: 1. Catalog
+
+		measure Genres = DISTINCTCOUNT ( track_genres[genre] )
+			formatString: #,0
+			displayFolder: 1. Catalog
+
+		measure 'Avg Duration' = AVERAGE ( fact_tracks[duration_min] )
+			formatString: 0.00
+			displayFolder: 1. Catalog
+
+		/// Spotify popularity score, 0-100
+		measure 'Avg Popularity' = AVERAGE ( fact_tracks[track_popularity] )
+			formatString: 0.0
+			displayFolder: 2. Popularity
+
+		/// Highest popularity in the current selection (used for the Top 10 tracks table)
+		measure 'Max Popularity' = MAX ( fact_tracks[track_popularity] )
+			formatString: 0
+			displayFolder: 2. Popularity
+
+		/// Share of tracks with popularity 70 or more
+		measure 'Hit Rate %' = DIVIDE ( CALCULATE ( [Total Tracks], fact_tracks[track_popularity] >= 70 ), [Total Tracks] )
+			formatString: 0.0%
+			displayFolder: 2. Popularity
+
+		measure 'Major Key %' = DIVIDE ( CALCULATE ( [Total Tracks], fact_tracks[mode_name] = "Major" ), [Total Tracks] )
+			formatString: 0.0%
+			displayFolder: 2. Popularity
+
+		measure 'Avg Danceability' = AVERAGE ( fact_tracks[danceability] )
+			formatString: 0.00
+			displayFolder: 3. Audio features
+
+		measure 'Avg Energy' = AVERAGE ( fact_tracks[energy] )
+			formatString: 0.00
+			displayFolder: 3. Audio features
+
+		/// Musical positiveness, 0 (sad) to 1 (happy)
+		measure 'Avg Valence' = AVERAGE ( fact_tracks[valence] )
+			formatString: 0.00
+			displayFolder: 3. Audio features
+
+		measure 'Avg Acousticness' = AVERAGE ( fact_tracks[acousticness] )
+			formatString: 0.00
+			displayFolder: 3. Audio features
+
+		measure 'Avg Speechiness' = AVERAGE ( fact_tracks[speechiness] )
+			formatString: 0.00
+			displayFolder: 3. Audio features
+
+		measure 'Avg Tempo' = AVERAGE ( fact_tracks[tempo] )
+			formatString: 0
+			displayFolder: 3. Audio features
+
+		measure 'Selected Genre' = SELECTEDVALUE ( track_genres[genre], "All genres" )
+			displayFolder: 4. Labels
+
+		/// Dynamic subtitle for the report header
+		measure 'Report Subtitle' = [Selected Genre] & "  |  Released " & MIN ( fact_tracks[release_year] ) & " - " & MAX ( fact_tracks[release_year] ) & "  |  " & FORMAT ( [Total Tracks], "#,0" ) & " tracks"
+			displayFolder: 4. Labels
+

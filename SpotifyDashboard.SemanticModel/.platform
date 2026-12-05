@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "SpotifyDashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "33dea6e2-de03-4c80-ab37-0012e9c22fe8"
+  }
+}

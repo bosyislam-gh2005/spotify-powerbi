@@ -1,0 +1,5 @@
+expression DataFolder = "C:\Users\MOHAMED\OneDrive\Documents\spotify-powerbi\data\processed\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 3e86d904-98d0-5459-a3c3-95c46101d66d
+
+	annotation PBI_ResultType = Text
+
